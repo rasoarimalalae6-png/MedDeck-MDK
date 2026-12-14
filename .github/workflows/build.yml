@@ -20,31 +20,32 @@ jobs:
           os.makedirs("app/src/main/java/com/meddeck/app", exist_ok=True)
           html = open("app/src/main/assets/index.html", "r", encoding="utf-8", errors="ignore").read()
           hook = '''<script>(function(){
-            function hasDashed(el){
-              if(getComputedStyle(el).borderStyle.includes('dashed')) return true;
-              for(const c of el.querySelectorAll('*')) if(getComputedStyle(c).borderStyle.includes('dashed')) return true;
-              return false;
-            }
-            function findCleanPreview(){
-              const els = Array.from(document.querySelectorAll('[id*="mws"], [class*="mws"], [id*="widget"], [class*="widget"]'));
-              const ok = els.filter(el => {
+            function getStudioPreview(){
+              const els = Array.from(document.querySelectorAll('[id*="mws"], [class*="mws"]'));
+              const boxes = els.filter(el => {
+                if(el.offsetParent === null) return false;
                 const r = el.getBoundingClientRect();
-                if(r.width < 180 || r.width > 450 || r.height < 70 || r.height > 380 || !el.querySelector('svg')) return false;
-                return !hasDashed(el);
+                if(r.width < 200 || r.width > 430 || r.height < 80 || r.height > 360) return false;
+                if(!el.querySelector('svg')) return false;
+                const h = el.innerHTML;
+                if(h.includes('mws-grid') || h.includes('mws-handle') || h.includes('dashed')) return false;
+                return true;
               });
-              ok.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-              return ok[0] || null;
+              boxes.sort((a,b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+              return boxes[0] || null;
             }
-            function syncStudio(){
+            function sendPreview(){
               if(!window.AndroidWidget) return;
-              const el = findCleanPreview();
+              const el = getStudioPreview();
               if(!el) return;
               const r = el.getBoundingClientRect();
               window.AndroidWidget.captureRect(Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height));
             }
-            setInterval(syncStudio, 2000);
-            window.addEventListener('click', () => setTimeout(syncStudio, 400));
-            window.addEventListener('touchend', () => setTimeout(syncStudio, 400));
+            let t = null;
+            document.addEventListener('click', () => {
+              clearTimeout(t);
+              t = setTimeout(sendPreview, 900);
+            });
           })();</script>'''
           open("app/src/main/assets/index.html", "w", encoding="utf-8").write(html + hook)
           open("settings.gradle","w").write('pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS);repositories{google();mavenCentral()}}\nrootProject.name="MedDeck"\ninclude":app"')
