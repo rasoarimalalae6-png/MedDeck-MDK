@@ -42,8 +42,7 @@ jobs:
 
           printf 'package com.meddeck.app\nimport android.os.Bundle\nimport android.webkit.*\nimport androidx.appcompat.app.AppCompatActivity\nclass MainActivity : AppCompatActivity() { private lateinit var w: WebView; override fun onCreate(b: Bundle?) { super.onCreate(b); w = WebView(this); setContentView(w); w.settings.javaScriptEnabled = true; w.settings.domStorageEnabled = true; w.settings.allowFileAccess = true; w.webViewClient = WebViewClient(); w.webChromeClient = WebChromeClient(); w.loadUrl("file:///android_asset/index.html") }; override fun onBackPressed() { if (w.canGoBack()) w.goBack() else super.onBackPressed() } }\n' > app/src/main/java/com/meddeck/app/MainActivity.kt
 
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: MedDeck-App-APK
