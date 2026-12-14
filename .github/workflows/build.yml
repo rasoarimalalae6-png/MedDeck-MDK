@@ -16,7 +16,7 @@ jobs:
           IMG=$(ls *.png *.jpg *.jpeg 2>/dev/null | head -n 1); [ -n "$IMG" ] && cp "$IMG" app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || echo "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" | base64 -d > app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           python3 - << 'EOF'
           import os
-          ns = "http://" + "https://android.com"
+          ns = "http://" + "schemas." + "android.com" + "/apk/res/android"
           os.makedirs("app/src/main/java/com/meddeck/app", exist_ok=True)
           open("settings.gradle","w").write('pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS);repositories{google();mavenCentral()}}\nrootProject.name="MedDeck"\ninclude":app"')
           open("build.gradle","w").write('plugins{id"com.android.application"version"8.9.1"apply false;id"org.jetbrains.kotlin.android"version"2.0.21"apply false}')
